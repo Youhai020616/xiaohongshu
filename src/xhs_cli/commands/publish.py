@@ -11,7 +11,7 @@ import click
 from xhs_cli.engines.cdp_client import CDPClient, CDPError
 from xhs_cli.engines.mcp_client import MCPClient, MCPError
 from xhs_cli.utils import config
-from xhs_cli.utils.output import console, error, info, success, warning
+from xhs_cli.utils.output import XhsCliError, console, info, print_json, success, warning
 
 
 @click.command("publish", help="发布笔记到小红书")
@@ -30,6 +30,7 @@ from xhs_cli.utils.output import console, error, info, success, warning
 @click.option("--engine", type=click.Choice(["auto", "mcp", "cdp"]), default="auto", help="指定引擎 (默认自动选择)")
 @click.option("--account", default=None, help="使用指定账号")
 @click.option("--dry-run", is_flag=True, help="预览模式，不实际发布")
+@click.option("--json-output", "as_json", is_flag=True, help="输出 JSON")
 def publish(
     title,
     content,
@@ -44,6 +45,7 @@ def publish(
     engine,
     account,
     dry_run,
+    as_json,
 ):
     """发布图文或视频笔记。"""
 
@@ -52,34 +54,43 @@ def publish(
         with open(content_file, encoding="utf-8") as f:
             content = f.read().strip()
     if not content:
-        error("正文不能为空，请使用 --content 或 --content-file")
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", "正文不能为空，请使用 --content 或 --content-file")
 
     # 处理媒体
     images = list(images)
     if not images and not video:
-        error("必须提供图片 (--images) 或视频 (--video)")
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", "必须提供图片 (--images) 或视频 (--video)")
 
     if video and images:
-        error("不能同时提供图片和视频，请选择一种")
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", "不能同时提供图片和视频，请选择一种")
 
     # 验证文件存在
     if video and not video.startswith("http") and not os.path.isfile(video):
-        error(f"视频文件不存在: {video}")
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", f"视频文件不存在: {video}")
 
     for img in images:
         if not img.startswith("http") and not os.path.isfile(img):
-            error(f"图片文件不存在: {img}")
-            raise SystemExit(1)
+            raise XhsCliError("invalid_argument", f"图片文件不存在: {img}")
 
     tags = list(tags)
     products = list(products)
 
     # 预览模式
     if dry_run:
+        if as_json:
+            print_json({
+                "dry_run": True,
+                "title": title,
+                "content": content,
+                "images": images,
+                "video": video,
+                "tags": tags,
+                "products": products,
+                "visibility": visibility,
+                "original": original,
+                "schedule": schedule,
+            })
+            return
         console.print()
         info("📋 发布预览:")
         console.print(f"  [bold]标题:[/] {title}")
@@ -113,7 +124,7 @@ def publish(
 
     # 执行发布
     if engine == "mcp":
-        _publish_mcp(cfg, title, content, images, video, tags, visibility, original, schedule, products)
+        result = _publish_mcp(cfg, title, content, images, video, tags, visibility, original, schedule, products)
     else:
         if products:
             warning("--products 仅 MCP 引擎支持，CDP 引擎将忽略")
@@ -123,11 +134,14 @@ def publish(
             warning("--schedule 仅 MCP 引擎支持，CDP 引擎将立即发布")
         if original:
             warning("--original 仅 MCP 引擎支持，CDP 引擎将忽略")
-        _publish_cdp(cfg, title, content, images, video, tags, account)
+        result = _publish_cdp(cfg, title, content, images, video, tags, account)
+
+    if as_json:
+        print_json({"title": title, "type": "video" if video else "image", **result})
 
 
-def _publish_mcp(cfg, title, content, images, video, tags, visibility, original, schedule, products):
-    """通过 MCP 发布。"""
+def _publish_mcp(cfg, title, content, images, video, tags, visibility, original, schedule, products) -> dict:
+    """通过 MCP 发布。返回 {engine, status, message}。"""
     client = MCPClient(host=cfg["mcp"]["host"], port=cfg["mcp"]["port"])
 
     info("正在通过 MCP 发布...")
@@ -154,17 +168,20 @@ def _publish_mcp(cfg, title, content, images, video, tags, visibility, original,
                 products=products or None,
             )
 
-        success("发布成功! 🎉")
-        info("提示: PostID 返回空是正常行为，可用 [bold]xhs search[/] 搜索验证")
-
     except MCPError as e:
-        error(f"MCP 发布失败: {e}")
-        warning("发布超时不代表失败，请先用 xhs search 验证后再重试")
-        raise SystemExit(1)
+        raise XhsCliError(
+            "mcp_error",
+            f"MCP 发布失败: {e}",
+            hints=["发布超时不代表失败，请先用 xhs search 验证后再重试"],
+        )
+
+    success("发布成功! 🎉")
+    info("提示: PostID 返回空是正常行为，可用 [bold]xhs search[/] 搜索验证")
+    return {"engine": "mcp", "status": "published", "message": "PostID 返回空是正常行为，可用 xhs search 验证"}
 
 
-def _publish_cdp(cfg, title, content, images, video, tags, account):
-    """通过 CDP 发布。"""
+def _publish_cdp(cfg, title, content, images, video, tags, account) -> dict:
+    """通过 CDP 发布。返回 {engine, status, message}。"""
     client = CDPClient(
         host=cfg["cdp"]["host"],
         port=cfg["cdp"]["port"],
@@ -187,15 +204,16 @@ def _publish_cdp(cfg, title, content, images, video, tags, account):
             video=video,
             auto_publish=True,
         )
-        if "PUBLISHED" in output:
-            success("发布成功! 🎉")
-        elif "READY_TO_PUBLISH" in output:
-            success("内容已填写，请在浏览器中确认发布")
-        elif "NOT_LOGGED_IN" in output:
-            error("未登录，请先运行: xhs login --cdp")
-            raise SystemExit(1)
-        else:
-            console.print(output)
     except CDPError as e:
-        error(f"CDP 发布失败: {e}")
-        raise SystemExit(1)
+        raise XhsCliError("cdp_error", f"CDP 发布失败: {e}")
+
+    if "PUBLISHED" in output:
+        success("发布成功! 🎉")
+        return {"engine": "cdp", "status": "published", "message": ""}
+    if "READY_TO_PUBLISH" in output:
+        success("内容已填写，请在浏览器中确认发布")
+        return {"engine": "cdp", "status": "ready_to_publish", "message": "内容已填写，请在浏览器中确认发布"}
+    if "NOT_LOGGED_IN" in output:
+        raise XhsCliError("not_authenticated", "未登录，请先运行: xhs login --cdp")
+    info(output)
+    return {"engine": "cdp", "status": "unknown", "message": output.strip()}

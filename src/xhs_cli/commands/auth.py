@@ -14,7 +14,7 @@ import click
 from xhs_cli.engines.cdp_client import CDPClient, CDPError
 from xhs_cli.engines.mcp_client import MCPClient, MCPError, ensure_cookies_in_mcp_dir
 from xhs_cli.utils import config
-from xhs_cli.utils.output import console, error, info, status, success, warning
+from xhs_cli.utils.output import XhsCliError, console, info, print_json, status, success, warning
 
 
 def _is_wsl() -> bool:
@@ -85,9 +85,7 @@ def _ensure_mcp_server(cfg: dict[str, Any]) -> MCPClient:
         return MCPClient(host=host, port=port)
 
     if not auto_start:
-        error("MCP 服务未运行")
-        info("请先启动: [bold]xhs server start[/]")
-        raise SystemExit(1)
+        raise XhsCliError("mcp_error", "MCP 服务未运行", hints=["请先启动: [bold]xhs server start[/]"])
 
     # 自动启动 MCP 服务
     info("正在自动启动 MCP 服务...")
@@ -97,10 +95,11 @@ def _ensure_mcp_server(cfg: dict[str, Any]) -> MCPClient:
         success("MCP 服务已启动")
         return MCPClient(host=host, port=port)
     except MCPError as e:
-        error(f"MCP 服务启动失败: {e}")
-        info("请手动启动: [bold]xhs server start[/]")
-        info("或使用 Docker: [bold]xhs server start --docker[/]")
-        raise SystemExit(1)
+        raise XhsCliError(
+            "mcp_error",
+            f"MCP 服务启动失败: {e}",
+            hints=["请手动启动: [bold]xhs server start[/]", "或使用 Docker: [bold]xhs server start --docker[/]"],
+        )
 
 
 def _login_mcp(account: str | None = None):
@@ -202,13 +201,17 @@ def _fallback_to_cdp(cfg: dict[str, Any], account: str | None, is_wsl: bool):
 
     if is_wsl:
         # WSL 用户给出专门建议，不自动 fallback
-        error("MCP 二维码获取失败")
-        info("[bold yellow]WSL 用户建议:[/]")
-        info("  1. 确保已安装 Chromium: [bold]sudo apt install chromium-browser[/]")
-        info("  2. 或安装 Chrome: [bold]sudo apt install google-chrome-stable[/]")
-        info("  3. 设置浏览器路径: [bold]export ROD_BROWSER_BIN=$(which chromium-browser)[/]")
-        info("  4. 重启 MCP 服务后重试: [bold]xhs server restart && xhs login[/]")
-        raise SystemExit(1)
+        raise XhsCliError(
+            "mcp_error",
+            "MCP 二维码获取失败",
+            hints=[
+                "[bold yellow]WSL 用户建议:[/]",
+                "  1. 确保已安装 Chromium: [bold]sudo apt install chromium-browser[/]",
+                "  2. 或安装 Chrome: [bold]sudo apt install google-chrome-stable[/]",
+                "  3. 设置浏览器路径: [bold]export ROD_BROWSER_BIN=$(which chromium-browser)[/]",
+                "  4. 重启 MCP 服务后重试: [bold]xhs server restart && xhs login[/]",
+            ],
+        )
 
     # macOS / Linux 桌面环境 — 自动尝试 CDP fallback
     warning("MCP 内置浏览器未能生成二维码，自动切换到系统 Chrome 登录...")
@@ -229,12 +232,12 @@ def _fallback_to_cdp(cfg: dict[str, Any], account: str | None, is_wsl: bool):
             info("[dim]（CDP 登录仅覆盖数据看板/通知，主要功能需 MCP 登录）[/]")
         else:
             console.print(output)
-    except (CDPError, Exception) as e:
-        error(f"CDP 登录也失败: {e}")
-        console.print()
-        info("请检查是否已安装 Google Chrome，或手动执行:")
-        info("  [bold]xhs login --cdp[/]")
-        raise SystemExit(1)
+    except Exception as e:
+        raise XhsCliError(
+            "cdp_error",
+            f"CDP 登录也失败: {e}",
+            hints=["请检查是否已安装 Google Chrome，或手动执行:", "  [bold]xhs login --cdp[/]"],
+        )
 
 
 def _extract_mcp_text(result) -> str:
@@ -276,36 +279,44 @@ def _login_cdp(account):
     except CDPError as e:
         err_msg = str(e)
         if "Chrome" in err_msg or "chrome" in err_msg or "not found" in err_msg.lower():
-            error("Chrome 浏览器启动失败")
-            info("请确保已安装 Google Chrome:")
-            info("  Linux: [bold]sudo apt install google-chrome-stable[/]")
-            info("  或使用 MCP 登录: [bold]xhs login[/]")
-        else:
-            error(f"CDP 登录失败: {e}")
-        raise SystemExit(1)
+            raise XhsCliError(
+                "cdp_error",
+                "Chrome 浏览器启动失败",
+                hints=[
+                    "请确保已安装 Google Chrome:",
+                    "  Linux: [bold]sudo apt install google-chrome-stable[/]",
+                    "  或使用 MCP 登录: [bold]xhs login[/]",
+                ],
+            )
+        raise XhsCliError("cdp_error", f"CDP 登录失败: {e}")
 
 
 @click.command("logout", help="退出登录")
 @click.option("--engine", type=click.Choice(["mcp", "cdp", "all"]), default="all", help="指定引擎")
-def logout(engine):
+@click.option("--json-output", "as_json", is_flag=True, help="输出 JSON")
+def logout(engine, as_json):
     """退出登录（删除 cookies）。"""
     cfg = config.load_config()
+    mcp_cleared: bool | None = None  # None = 未尝试
 
     if engine in ("mcp", "all"):
         try:
             client = MCPClient(host=cfg["mcp"]["host"], port=cfg["mcp"]["port"])
             client.delete_cookies()
+            mcp_cleared = True
             success("MCP 登录态已清除")
         except MCPError as e:
             if engine == "mcp":
-                error(f"MCP 退出失败: {e}")
-                raise SystemExit(1)
-            else:
-                # engine == "all" 时不中断流程，但告知用户 MCP 退出失败
-                warning(f"MCP 退出失败（已跳过）: {e}")
+                raise XhsCliError("mcp_error", f"MCP 退出失败: {e}")
+            # engine == "all" 时不中断流程，但告知用户 MCP 退出失败
+            mcp_cleared = False
+            warning(f"MCP 退出失败（已跳过）: {e}")
 
     if engine in ("cdp", "all"):
         info("CDP 登录态需要手动清除（运行 xhs login --cdp 重新登录）")
+
+    if as_json:
+        print_json({"engine": engine, "mcp_cleared": mcp_cleared, "cdp_cleared": False})
 
 
 @click.command("reset-login", help="重置登录状态 (删除 MCP Cookies)")
@@ -315,8 +326,7 @@ def reset_login():
     cfg = config.load_config()
 
     if not MCPClient.is_running(host=cfg["mcp"]["host"], port=cfg["mcp"]["port"]):
-        error("MCP 服务未运行，请先启动: xhs server start")
-        raise SystemExit(1)
+        raise XhsCliError("mcp_error", "MCP 服务未运行，请先启动: xhs server start")
 
     info("正在重置登录状态...")
     try:
@@ -335,15 +345,14 @@ def reset_login():
                         if text:
                             info(f"服务端: {text}")
     except MCPError as e:
-        error(f"重置失败: {e}")
-        raise SystemExit(1)
+        raise XhsCliError("mcp_error", f"重置失败: {e}")
 
 
 @click.command("status", help="查看登录状态")
-def auth_status():
+@click.option("--json-output", "as_json", is_flag=True, help="输出 JSON")
+def auth_status(as_json):
     """查看各引擎的登录状态。"""
     cfg = config.load_config()
-    console.print()
 
     # MCP status
     mcp_logged_in = False
@@ -351,20 +360,13 @@ def auth_status():
     if mcp_running:
         try:
             client = MCPClient(host=cfg["mcp"]["host"], port=cfg["mcp"]["port"])
-            result = client.check_login()
-            text = _extract_mcp_text(result)
-            if "已登录" in text:
-                mcp_logged_in = True
-                status("MCP", "已登录  ← 搜索/发布/点赞/评论/收藏", "green")
-            else:
-                status("MCP", "未登录  ← 搜索/发布/点赞/评论/收藏", "yellow")
+            mcp_logged_in = "已登录" in _extract_mcp_text(client.check_login())
         except MCPError:
-            status("MCP", "未登录  ← 搜索/发布/点赞/评论/收藏", "yellow")
-    else:
-        status("MCP", "服务未运行", "red")
+            mcp_logged_in = False
 
     # CDP status
     cdp_logged_in = False
+    cdp_available = True
     try:
         cdp = CDPClient(
             host=cfg["cdp"]["host"],
@@ -373,13 +375,33 @@ def auth_status():
             reuse_tab=True,
         )
         cdp_logged_in = cdp.check_login()
+    except Exception:
+        cdp_available = False
+
+    if as_json:
+        print_json({
+            "authenticated": mcp_logged_in,  # 主要功能（搜索/发布/互动）以 MCP 登录态为准
+            "mcp": {"running": mcp_running, "authenticated": mcp_logged_in},
+            "cdp": {"available": cdp_available, "authenticated": cdp_logged_in},
+        })
+        return
+
+    console.print()
+    if not mcp_running:
+        status("MCP", "服务未运行", "red")
+    elif mcp_logged_in:
+        status("MCP", "已登录  ← 搜索/发布/点赞/评论/收藏", "green")
+    else:
+        status("MCP", "未登录  ← 搜索/发布/点赞/评论/收藏", "yellow")
+
+    if not cdp_available:
+        status("CDP", "Chrome 未启动  ← 数据看板/通知", "dim")
+    else:
         status(
             "CDP",
             "已登录  ← 数据看板/通知" if cdp_logged_in else "未登录  ← 数据看板/通知",
             "green" if cdp_logged_in else "yellow",
         )
-    except Exception:
-        status("CDP", "Chrome 未启动  ← 数据看板/通知", "dim")
 
     # 给出操作建议
     console.print()

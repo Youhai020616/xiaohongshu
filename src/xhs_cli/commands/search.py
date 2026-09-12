@@ -14,7 +14,7 @@ from xhs_cli.utils import config
 from xhs_cli.utils.export import export_data
 from xhs_cli.utils.index_cache import resolve_id, save_index
 from xhs_cli.utils.output import (
-    error,
+    XhsCliError,
     info,
     print_feed_detail,
     print_feeds,
@@ -89,8 +89,7 @@ def _search_mcp(cfg, keyword, sort, note_type, pub_time, scope, location, as_jso
         # limit 不传给 MCP 服务端（Go 端 schema 不支持），仅在客户端做结果切片
         result = client.search(keyword, filters=filters or None)
     except MCPError as e:
-        error(f"搜索失败: {e}")
-        raise SystemExit(1)
+        raise XhsCliError("mcp_error", f"搜索失败: {e}")
 
     if as_json:
         print_json(result)
@@ -128,8 +127,7 @@ def _search_cdp(cfg, keyword, sort, note_type, pub_time, as_json, output, limit=
             publish_time=pub_time,
         )
     except CDPError as e:
-        error(f"搜索失败: {e}")
-        raise SystemExit(1)
+        raise XhsCliError("cdp_error", f"搜索失败: {e}")
 
     if as_json:
         print_json(result)
@@ -214,8 +212,7 @@ def detail(feed_id, token, comments, comment_limit, expand_replies, reply_limit,
     try:
         resolved = resolve_id(feed_id)
     except ValueError as e:
-        error(str(e))
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", str(e))
 
     # 从缓存获取 token
     if resolved != feed_id:
@@ -227,8 +224,7 @@ def detail(feed_id, token, comments, comment_limit, expand_replies, reply_limit,
         feed_id = resolved
 
     if not token:
-        error("需要 xsec_token，请使用 -t TOKEN 或通过搜索后用短索引访问")
-        raise SystemExit(1)
+        raise XhsCliError("invalid_argument", "需要 xsec_token，请使用 -t TOKEN 或通过搜索后用短索引访问")
 
     cfg = config.load_config()
     # 先检查配置偏好，与 search 命令保持一致
@@ -259,9 +255,10 @@ def detail(feed_id, token, comments, comment_limit, expand_replies, reply_limit,
             )
             info("正在获取详情 (CDP)...")
             result = client.get_feed_detail(feed_id, token)
-    except (MCPError, CDPError) as e:
-        error(f"获取详情失败: {e}")
-        raise SystemExit(1)
+    except MCPError as e:
+        raise XhsCliError("mcp_error", f"获取详情失败: {e}")
+    except CDPError as e:
+        raise XhsCliError("cdp_error", f"获取详情失败: {e}")
 
     if as_json:
         print_json(result)

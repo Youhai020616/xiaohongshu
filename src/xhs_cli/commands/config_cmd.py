@@ -7,7 +7,7 @@ from __future__ import annotations
 import click
 
 from xhs_cli.utils import config
-from xhs_cli.utils.output import console, error, info, print_json, success
+from xhs_cli.utils.output import XhsCliError, console, info, print_json, success
 
 
 @click.group("config", help="配置管理")
@@ -60,8 +60,7 @@ def get_config(key):
     """获取单个配置项。"""
     value = config.get(key)
     if value is None:
-        error(f"配置项不存在: {key}")
-        raise SystemExit(1)
+        raise XhsCliError("not_found", f"配置项不存在: {key}")
     console.print(f"{key} = {value}")
 
 

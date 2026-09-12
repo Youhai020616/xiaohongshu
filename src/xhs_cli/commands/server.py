@@ -23,7 +23,7 @@ from xhs_cli.engines.mcp_binary import (
 )
 from xhs_cli.engines.mcp_client import MCP_BINARY, MCP_LOG_FILE, MCPClient, MCPError
 from xhs_cli.utils import config
-from xhs_cli.utils.output import console, error, info, status, success, warning
+from xhs_cli.utils.output import XhsCliError, console, error, info, print_json, status, success, warning
 
 
 @click.group("server", help="MCP 服务管理")
@@ -53,21 +53,20 @@ def install(from_source, force):
 
     if from_source:
         if not is_go_available():
-            error("未检测到 Go 编译器")
-            info("安装 Go: https://go.dev/doc/install")
-            raise SystemExit(1)
+            raise XhsCliError("missing_dependency", "未检测到 Go 编译器", hints=["安装 Go: https://go.dev/doc/install"])
         if not is_source_available():
-            error("源码目录不存在: sources/xiaohongshu-mcp")
-            info("请先克隆源码: git clone https://github.com/xpzouying/xiaohongshu-mcp.git sources/xiaohongshu-mcp")
-            raise SystemExit(1)
+            raise XhsCliError(
+                "missing_dependency",
+                "源码目录不存在: sources/xiaohongshu-mcp",
+                hints=["请先克隆源码: git clone https://github.com/xpzouying/xiaohongshu-mcp.git sources/xiaohongshu-mcp"],
+            )
 
         info("正在从源码编译...")
         try:
             tag = build_from_source()
             success(f"编译完成 (版本: {tag})")
         except RuntimeError as e:
-            error(str(e))
-            raise SystemExit(1)
+            raise XhsCliError("missing_dependency", str(e))
     else:
         info("正在从 GitHub Releases 下载...")
         try:
@@ -91,8 +90,7 @@ def install(from_source, force):
 
             success(f"下载完成 (版本: {tag})")
         except RuntimeError as e:
-            error(str(e))
-            raise SystemExit(1)
+            raise XhsCliError("missing_dependency", str(e))
 
     status("二进制", MCP_BINARY)
 
@@ -140,15 +138,17 @@ def start(port, proxy, no_proxy, docker, auto_install):
                 tag = ensure_binary()
                 success(f"安装完成 (版本: {tag})")
             except RuntimeError as e:
-                error(str(e))
-                info("或者使用 Docker 模式: [bold]xhs server start --docker[/]")
-                info("或者使用 CDP 模式: [bold]xhs login --cdp[/]")
-                raise SystemExit(1)
+                raise XhsCliError(
+                    "missing_dependency",
+                    str(e),
+                    hints=["或者使用 Docker 模式: [bold]xhs server start --docker[/]", "或者使用 CDP 模式: [bold]xhs login --cdp[/]"],
+                )
         else:
-            error(f"MCP 二进制不可用: {os.path.basename(MCP_BINARY)}")
-            info("运行 [bold]xhs server install[/] 安装")
-            info("或者使用 Docker: [bold]xhs server start --docker[/]")
-            raise SystemExit(1)
+            raise XhsCliError(
+                "missing_dependency",
+                f"MCP 二进制不可用: {os.path.basename(MCP_BINARY)}",
+                hints=["运行 [bold]xhs server install[/] 安装", "或者使用 Docker: [bold]xhs server start --docker[/]"],
+            )
 
     info(f"正在启动 MCP 服务 (端口: {port})...")
     if proxy_addr:
@@ -161,17 +161,17 @@ def start(port, proxy, no_proxy, docker, auto_install):
         status("端口", str(port))
         status("日志", MCP_LOG_FILE)
     except MCPError as e:
-        error(str(e))
-        raise SystemExit(1)
+        raise XhsCliError("mcp_error", str(e))
 
 
 def _start_docker(port: int, proxy: str | None):
     """Docker 模式启动。"""
     if not docker_engine.is_docker_available():
-        error("Docker 不可用")
-        info("请先安装 Docker Desktop: https://www.docker.com/products/docker-desktop")
-        info("或使用二进制模式: [bold]xhs server start[/]")
-        raise SystemExit(1)
+        raise XhsCliError(
+            "docker_error",
+            "Docker 不可用",
+            hints=["请先安装 Docker Desktop: https://www.docker.com/products/docker-desktop", "或使用二进制模式: [bold]xhs server start[/]"],
+        )
 
     if docker_engine.is_container_running():
         success(f"Docker MCP 服务已在运行 (容器: {docker_engine.CONTAINER_NAME})")
@@ -205,8 +205,7 @@ def _start_docker(port: int, proxy: str | None):
             info("可能仍在初始化，请稍后运行 [bold]xhs server status --docker[/] 检查")
             info(f"或查看日志: docker logs {docker_engine.CONTAINER_NAME}")
     except docker_engine.DockerError as e:
-        error(str(e))
-        raise SystemExit(1)
+        raise XhsCliError("docker_error", str(e))
 
 
 # ══════════════════════════════════════════════════════
@@ -225,11 +224,9 @@ def stop(docker):
     # 尝试停止本地进程
     pid = MCPClient.get_server_pid()
     if pid:
-        if MCPClient.stop_server():
-            success(f"MCP 服务已停止 (PID: {pid})")
-        else:
-            error("停止 MCP 服务失败")
-            raise SystemExit(1)
+        if not MCPClient.stop_server():
+            raise XhsCliError("mcp_error", "停止 MCP 服务失败")
+        success(f"MCP 服务已停止 (PID: {pid})")
         return
 
     # 没有本地进程，检查 Docker
@@ -250,8 +247,7 @@ def _stop_docker():
         docker_engine.stop()
         success(f"Docker MCP 服务已停止 (容器: {docker_engine.CONTAINER_NAME})")
     except docker_engine.DockerError as e:
-        error(str(e))
-        raise SystemExit(1)
+        raise XhsCliError("docker_error", str(e))
 
 
 # ══════════════════════════════════════════════════════
@@ -261,12 +257,11 @@ def _stop_docker():
 
 @server_group.command("status", help="查看 MCP 服务状态")
 @click.option("--port", type=int, default=None, help="端口号")
-def server_status(port):
+@click.option("--json-output", "as_json", is_flag=True, help="输出 JSON")
+def server_status(port, as_json):
     """查看 MCP 服务状态。"""
     cfg = config.load_config()
     port = port or cfg["mcp"]["port"]
-
-    console.print()
 
     # HTTP 连通性
     http_ok = MCPClient.is_running(port=port)
@@ -277,13 +272,29 @@ def server_status(port):
     # Docker 容器
     docker_running = docker_engine.is_container_running()
 
+    mode = None
+    if http_ok:
+        mode = "binary" if pid else ("docker" if docker_running else "external")
+
+    if as_json:
+        print_json({
+            "running": http_ok,
+            "mode": mode,  # binary | docker | external | null
+            "port": port,
+            "url": f"http://127.0.0.1:{port}/mcp",
+            "pid": pid,
+            "container": docker_engine.CONTAINER_NAME if docker_running else None,
+        })
+        return
+
+    console.print()
     if http_ok:
         success("MCP 服务运行中")
         status("地址", f"http://127.0.0.1:{port}/mcp")
-        if pid:
+        if mode == "binary":
             status("模式", "本地二进制")
             status("PID", str(pid))
-        elif docker_running:
+        elif mode == "docker":
             docker_info = docker_engine.get_container_status()
             status("模式", "Docker 容器")
             status("容器", docker_engine.CONTAINER_NAME)

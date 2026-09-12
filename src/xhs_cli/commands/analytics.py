@@ -8,8 +8,8 @@ import click
 from xhs_cli.engines.cdp_client import CDPClient, CDPError
 from xhs_cli.utils import config
 from xhs_cli.utils.output import (
+    XhsCliError,
     console,
-    error,
     info,
     print_analytics,
     print_json,
@@ -41,9 +41,7 @@ def analytics(csv_file, page_size, account, as_json):
     try:
         result = client.content_data(csv_file=csv_file, page_size=page_size)
     except CDPError as e:
-        error(f"获取数据失败: {e}")
-        info("请确保 Chrome 已启动且已登录")
-        raise SystemExit(1)
+        raise XhsCliError("cdp_error", f"获取数据失败: {e}", hints=["请确保 Chrome 已启动且已登录"])
 
     if as_json:
         print_json(result)
@@ -66,8 +64,7 @@ def notifications(wait, account, as_json):
     try:
         result = client.notifications(wait_seconds=wait)
     except CDPError as e:
-        error(f"获取通知失败: {e}")
-        raise SystemExit(1)
+        raise XhsCliError("cdp_error", f"获取通知失败: {e}")
 
     if as_json:
         print_json(result)

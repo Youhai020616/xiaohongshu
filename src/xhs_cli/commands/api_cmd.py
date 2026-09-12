@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import click
 
-from xhs_cli.utils.output import error, info, success
+from xhs_cli.utils.output import XhsCliError, info, success
 
 
 @click.group("api", help="REST API 服务管理")
@@ -26,16 +26,12 @@ def api_start(host, port, auto_reload):
     try:
         import uvicorn  # type: ignore[import-not-found]
     except ImportError:
-        error("需要安装 uvicorn:")
-        info("  pip install fastapi uvicorn")
-        raise SystemExit(1)
+        raise XhsCliError("missing_dependency", "需要安装 uvicorn", hints=["  pip install 'redbook-cli[api]'"])
 
     try:
         from xhs_cli.api.server import create_app  # noqa: F401
     except ImportError as e:
-        error(f"API 模块加载失败: {e}")
-        info("请安装依赖: pip install fastapi uvicorn")
-        raise SystemExit(1)
+        raise XhsCliError("missing_dependency", f"API 模块加载失败: {e}", hints=["请安装依赖: pip install 'redbook-cli[api]'"])
 
     success(f"REST API 启动: http://{host}:{port}")
     info(f"API 文档: http://{host}:{port}/docs")
