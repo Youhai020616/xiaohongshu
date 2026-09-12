@@ -1,6 +1,6 @@
 <p align="center">
   <h1 align="center">📕 redbook-cli</h1>
-  <p align="center">Xiaohongshu (小红书/RED) CLI — search, publish, engage, and analyze. Agent-friendly.</p>
+  <p align="center">小红书命令行工具 — 搜索、发布、互动、数据分析，对 AI Agent 友好。</p>
 </p>
 
 <p align="center">
@@ -11,154 +11,154 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> •
-  <a href="#quick-start">Quick Start</a> •
-  <a href="#commands">Commands</a> •
-  <a href="#agent-friendly-structured-output">Agent Output</a> •
+  <a href="#安装">安装</a> •
+  <a href="#快速开始">快速开始</a> •
+  <a href="#命令">命令</a> •
+  <a href="#面向-ai-agent-的结构化输出">Agent 输出</a> •
   <a href="#docker">Docker</a> •
   <a href="#rest-api">REST API</a> •
-  <a href="./README.zh-CN.md">中文</a>
+  <a href="./README.en.md">English</a>
 </p>
 
 ---
 
 <p align="center">
-  <img src="./demo.gif" alt="redbook-cli demo" width="800">
+  <img src="./demo.gif" alt="redbook-cli 演示" width="800">
 </p>
 
-## Install
+## 安装
 
 ```bash
 pip install redbook-cli
-xhs init                    # guided setup: env check → proxy → start MCP → QR login (one time)
+xhs init                    # 引导：环境检查 → 代理 → 启动 MCP → 扫码登录（一次即可）
 ```
 
-From source:
+源码安装：
 
 ```bash
 git clone https://github.com/Youhai020616/xiaohongshu.git
 cd xiaohongshu && bash setup.sh
 ```
 
-With Docker (no local Go / binary / Chrome needed — see [Docker](#docker)):
+Docker（无需本地 Go / 二进制 / Chrome，见 [Docker](#docker)）：
 
 ```bash
 docker compose up -d && docker compose exec cli xhs login
 ```
 
-> **Requirements**
+> **依赖说明**
 > - Python ≥ 3.10
-> - MCP server binary — auto-downloaded from upstream releases by `xhs init` / `xhs server start` (darwin-arm64, linux-amd64, windows-amd64)
-> - Google Chrome — only for CDP features (analytics, notifications, `xhs login --cdp`)
-> - Optional: `pip install 'redbook-cli[api]'` for the REST API server
+> - MCP 服务二进制 — `xhs init` / `xhs server start` 会从上游 Releases 自动下载（darwin-arm64、linux-amd64、windows-amd64）
+> - Google Chrome — 仅 CDP 功能需要（数据看板、通知、`xhs login --cdp`）
+> - 可选：`pip install 'redbook-cli[api]'` 启用 REST API 服务
 
-## Quick Start
-
-```bash
-xhs init                                 # Guided setup (first time)
-xhs search "美食"                         # Search → results cached
-xhs read 1                               # Read 1st result (short index)
-xhs like 1                               # Like 1st result
-xhs fav 2                                # Favorite 2nd result
-xhs comment 1 -c "好文!"                  # Comment on 1st result
-xhs publish -t "标题" -c "内容" -i img.jpg  # Publish image post
-```
-
-## Features
-
-- 🔍 **Search** — keyword search with sort/type/time/scope/location filters, export to CSV/JSON
-- 📝 **Publish** — image & video posts with tags, scheduling, visibility, original declaration, product links
-- 💬 **Interact** — like, favorite, comment, reply (short index support)
-- 📊 **Analytics** — creator dashboard data export (CDP)
-- 🔔 **Notifications** — mentions and interaction notifications
-- 👤 **Profile** — user info and post listing
-- 🔢 **Short Index** — `xhs search → xhs read 1 → xhs like 1`, no copy-pasting IDs
-- 📦 **Export** — `xhs search "AI" -o results.csv`
-- 🔐 **Login** — MCP QR scan + CDP browser login
-- 👥 **Multi-Account** — isolated Chrome profiles per account
-- 🏗️ **Dual Engine** — MCP server (fast) with automatic CDP fallback
-- 🤖 **Agent-friendly** — `--json-output` envelope on success *and* failure; stdout carries data only, progress goes to stderr
-- 🌐 **REST API** — `xhs api start` exposes everything over HTTP (FastAPI)
-- 🐳 **Docker** — one `docker compose up` for MCP + Chrome + CLI on Linux
-
-## Commands
-
-### Search & Read
+## 快速开始
 
 ```bash
-xhs search "关键词"                        # Basic search
-xhs search "旅行" --sort 最多点赞          # Sort by likes
-xhs search "穿搭" --type 图文             # Filter by type
-xhs search "AI" -o results.csv           # Export to CSV
-xhs search "咖啡" --engine cdp            # CDP engine (also returns suggested keywords)
-xhs read 1                               # Read by short index
-xhs detail 1 --comments                  # With comments
-xhs detail FEED_ID -t TOKEN              # Read by ID + xsec_token
-xhs feeds                                # Home recommendation feed
+xhs init                                 # 首次引导设置
+xhs search "美食"                         # 搜索 → 结果自动缓存
+xhs read 1                               # 查看第 1 条（短索引）
+xhs like 1                               # 点赞第 1 条
+xhs fav 2                                # 收藏第 2 条
+xhs comment 1 -c "好文!"                  # 评论第 1 条
+xhs publish -t "标题" -c "内容" -i img.jpg  # 发布图文
 ```
 
-### Publish
+## 功能特性
+
+- 🔍 **搜索** — 关键词搜索，支持排序 / 类型 / 时间 / 范围 / 位置筛选，导出 CSV / JSON
+- 📝 **发布** — 图文与视频，支持标签、定时、可见范围、原创声明、商品关联
+- 💬 **互动** — 点赞、收藏、评论、回复（支持短索引）
+- 📊 **数据看板** — 创作者后台数据导出（CDP）
+- 🔔 **通知** — @提及与互动通知
+- 👤 **主页** — 用户信息与笔记列表
+- 🔢 **短索引** — `xhs search → xhs read 1 → xhs like 1`，无需复制 ID
+- 📦 **导出** — `xhs search "AI" -o results.csv`
+- 🔐 **登录** — MCP 扫码 + CDP 浏览器登录
+- 👥 **多账号** — 独立 Chrome Profile 隔离
+- 🏗️ **双引擎** — MCP 服务（快）+ CDP 自动回退
+- 🤖 **Agent 友好** — `--json-output` 成功与失败都输出统一信封；stdout 只有数据，进度走 stderr
+- 🌐 **REST API** — `xhs api start` 以 HTTP 暴露全部能力（FastAPI）
+- 🐳 **Docker** — 一条 `docker compose up` 在 Linux 上跑起 MCP + Chrome + CLI
+
+## 命令
+
+### 搜索与查看
 
 ```bash
-xhs publish -t "标题" -c "正文" -i photo.jpg                       # Image post
-xhs publish -t "标题" -c "正文" -v video.mp4                       # Video post
-xhs publish -t "标题" -c "正文" -i img.jpg --tags 旅行 --tags 美食  # With tags
-xhs publish -t "测试" -c "内容" -i img.jpg --visibility 仅自己可见   # Private
-xhs publish -t "标题" -c "正文" -i img.jpg --schedule "2026-05-01T10:00:00+08:00"  # Scheduled
-xhs pub -t "标题" -c "正文" -i img.jpg --dry-run                    # Preview only
+xhs search "关键词"                        # 基础搜索
+xhs search "旅行" --sort 最多点赞          # 按点赞排序
+xhs search "穿搭" --type 图文             # 按类型筛选
+xhs search "AI" -o results.csv           # 导出 CSV
+xhs search "咖啡" --engine cdp            # CDP 引擎（额外返回推荐词）
+xhs read 1                               # 按短索引查看
+xhs detail 1 --comments                  # 同时加载评论
+xhs detail FEED_ID -t TOKEN              # 按 ID + xsec_token 查看
+xhs feeds                                # 首页推荐
 ```
 
-### Interact
+### 发布
 
 ```bash
-xhs like 1                               # Like (short index)
-xhs like FEED_ID -t TOKEN --unlike       # Unlike
-xhs fav 1                                # Favorite
-xhs comment 1 -c "写得好!"               # Comment
-xhs reply 1 --comment-id X --user-id Y -c "回复"  # Reply
+xhs publish -t "标题" -c "正文" -i photo.jpg                       # 图文
+xhs publish -t "标题" -c "正文" -v video.mp4                       # 视频
+xhs publish -t "标题" -c "正文" -i img.jpg --tags 旅行 --tags 美食  # 带标签
+xhs publish -t "测试" -c "内容" -i img.jpg --visibility 仅自己可见   # 私密
+xhs publish -t "标题" -c "正文" -i img.jpg --schedule "2026-05-01T10:00:00+08:00"  # 定时
+xhs pub -t "标题" -c "正文" -i img.jpg --dry-run                    # 仅预览
 ```
 
-### Analytics & Profile
+### 互动
 
 ```bash
-xhs analytics                            # Creator dashboard (CDP)
-xhs analytics --csv data.csv             # Export CSV
-xhs notifications                        # Mentions / interactions (CDP)
-xhs me                                   # My info
-xhs profile USER_ID -t TOKEN             # User profile
+xhs like 1                               # 点赞（短索引）
+xhs like FEED_ID -t TOKEN --unlike       # 取消点赞
+xhs fav 1                                # 收藏
+xhs comment 1 -c "写得好!"               # 评论
+xhs reply 1 --comment-id X --user-id Y -c "回复"  # 回复评论
 ```
 
-### Server, Account & Config
+### 数据与主页
 
 ```bash
-xhs login                                # MCP QR scan (auto-starts MCP server)
-xhs login --cdp                          # CDP browser login
-xhs status                               # Login status of both engines
-xhs server start                         # Start MCP server (binary, auto-installs)
-xhs server start --docker                # Start MCP server in Docker
-xhs server status | stop | log           # Manage MCP server
-xhs account list                         # List accounts
-xhs config show                          # Show config
-xhs config set mcp.proxy http://...      # Set proxy
+xhs analytics                            # 创作者数据看板（CDP）
+xhs analytics --csv data.csv             # 导出 CSV
+xhs notifications                        # 提及 / 互动通知（CDP）
+xhs me                                   # 我的信息
+xhs profile USER_ID -t TOKEN             # 用户主页
 ```
 
-### Aliases
+### 服务、账号与配置
 
-| Short | Command | | Short | Command |
-|-------|---------|---|-------|---------|
+```bash
+xhs login                                # MCP 扫码登录（自动启动 MCP 服务）
+xhs login --cdp                          # CDP 浏览器登录
+xhs status                               # 两个引擎的登录状态
+xhs server start                         # 启动 MCP 服务（二进制，自动安装）
+xhs server start --docker                # 以 Docker 启动 MCP 服务
+xhs server status | stop | log           # 管理 MCP 服务
+xhs account list                         # 列出账号
+xhs config show                          # 查看配置
+xhs config set mcp.proxy http://...      # 设置代理
+```
+
+### 别名
+
+| 简写 | 命令 | | 简写 | 命令 |
+|------|------|---|------|------|
 | `xhs s` | `search` | | `xhs r` / `xhs read` | `detail` |
 | `xhs pub` | `publish` | | `xhs fav` | `favorite` |
 | `xhs cfg` | `config` | | `xhs acc` | `account` |
 | `xhs srv` | `server` | | `xhs noti` | `notifications` |
 
-## Agent-friendly structured output
+## 面向 AI Agent 的结构化输出
 
-Almost every command accepts `--json-output`. stdout then contains **exactly one JSON envelope**; progress and hints go to stderr, so output can be piped straight into `jq` or parsed by an agent:
+几乎所有命令支持 `--json-output`：stdout 只输出**一个 JSON 信封**，进度与提示全部走 stderr，可直接管道给 `jq` 或由 Agent 解析：
 
 ```bash
 xhs status --json-output | jq '.data.authenticated'
 xhs search "AI" --json-output | jq '.data'
-xhs like 1 --json-output               # mutating commands return structured results too
+xhs like 1 --json-output               # 变更类命令也返回结构化结果
 ```
 
 ```json
@@ -166,40 +166,40 @@ xhs like 1 --json-output               # mutating commands return structured res
 { "ok": false, "schema_version": "1", "error": { "code": "mcp_error", "message": "..." } }
 ```
 
-Failures exit with code 1. `error.code` is a fixed set (`not_authenticated`, `invalid_argument`, `mcp_error`, `cdp_error`, `action_failed`, …). Full contract in [SCHEMA.md](./SCHEMA.md); usage as an agent skill in [SKILL.md](./SKILL.md).
+失败时退出码为 1，`error.code` 取值固定（`not_authenticated` / `invalid_argument` / `mcp_error` / `cdp_error` / `action_failed` 等）。完整约定见 [SCHEMA.md](./SCHEMA.md)，作为 Agent Skill 使用见 [SKILL.md](./SKILL.md)。
 
 ## REST API
 
 ```bash
 pip install 'redbook-cli[api]'
-xhs api start --port 8080              # Swagger UI at http://127.0.0.1:8080/docs
+xhs api start --port 8080              # Swagger 文档: http://127.0.0.1:8080/docs
 ```
 
-Endpoints under `/api/v1`: `login/status` · `login/qrcode` · `search` · `publish` · `feeds/detail` · `feeds/list` · `feeds/like` · `feeds/favorite` · `feeds/comment` · `feeds/comment/reply` · `user/me` · `user/profile` · `analytics` · `notifications` · `/health`.
+`/api/v1` 下的端点：`login/status` · `login/qrcode` · `search` · `publish` · `feeds/detail` · `feeds/list` · `feeds/like` · `feeds/favorite` · `feeds/comment` · `feeds/comment/reply` · `user/me` · `user/profile` · `analytics` · `notifications` · `/health`。
 
 ## Docker
 
-The image layers the Python CLI and Chrome on top of the upstream `xpzouying/xiaohongshu-mcp` image, so MCP runs on Linux amd64 without installing Go or a binary:
+镜像在上游 `xpzouying/xiaohongshu-mcp` 之上叠加 Python CLI 与 Chrome，Linux amd64 无需安装 Go 或二进制即可运行 MCP：
 
 ```bash
-docker compose up -d                                  # Build + start (MCP :18060, CDP :9222)
-docker compose exec cli xhs login                     # QR login
+docker compose up -d                                  # 构建并启动（MCP :18060，CDP :9222）
+docker compose exec cli xhs login                     # 扫码登录
 docker compose exec cli xhs search "美食"
 docker compose exec cli xhs publish -t "标题" -c "正文" -i /app/data/images/photo.jpg
-docker compose logs -f                                # Logs
-docker compose down                                   # Stop
+docker compose logs -f                                # 日志
+docker compose down                                   # 停止
 ```
 
-Persistent data lives in `./docker/data/` (`cookies/` for login state, `images/` for media to publish). Details in [docker/README.md](./docker/README.md).
+持久化数据在 `./docker/data/`（`cookies/` 登录态，`images/` 待发布素材）。详见 [docker/README.md](./docker/README.md)。
 
-## Configuration
+## 配置
 
-| Path | Purpose |
-|------|---------|
-| `~/.xhs/config.json` | Global config |
-| `~/.xhs/index_cache.json` | Short-index cache from the last search |
+| 路径 | 用途 |
+|------|------|
+| `~/.xhs/config.json` | 全局配置 |
+| `~/.xhs/index_cache.json` | 上次搜索的短索引缓存 |
 
-Defaults (`xhs config show`):
+默认配置（`xhs config show`）：
 
 ```json
 {
@@ -210,44 +210,44 @@ Defaults (`xhs config show`):
 ```
 
 ```bash
-xhs config set mcp.proxy http://127.0.0.1:7897   # Proxy for MCP
-xhs config set default.engine cdp                # Force engine: auto | mcp | cdp
-xhs config set cdp.headless true                 # Headless Chrome for CDP
+xhs config set mcp.proxy http://127.0.0.1:7897   # MCP 代理
+xhs config set default.engine cdp                # 强制引擎：auto | mcp | cdp
+xhs config set cdp.headless true                 # CDP 使用无头 Chrome
 xhs config get mcp.port
 xhs config reset
 ```
 
-## Architecture
+## 架构
 
-| Engine | Used for | Technology |
-|--------|----------|------------|
-| **MCP Server** | Search, publish, like, favorite, comment, reply, profile, feeds | Go binary (upstream [xiaohongshu-mcp](https://github.com/xpzouying/xiaohongshu-mcp)), JSON-RPC over HTTP |
-| **CDP Scripts** | Analytics, notifications, multi-account, fallback for search/like/comment/publish | Python + Chrome DevTools Protocol |
+| 引擎 | 负责 | 技术 |
+|------|------|------|
+| **MCP 服务** | 搜索、发布、点赞、收藏、评论、回复、主页、推荐 | Go 二进制（上游 [xiaohongshu-mcp](https://github.com/xpzouying/xiaohongshu-mcp)），HTTP JSON-RPC |
+| **CDP 脚本** | 数据看板、通知、多账号；搜索 / 点赞 / 评论 / 发布的回退 | Python + Chrome DevTools Protocol |
 
 ```mermaid
 flowchart LR
-    CLI[xhs command] --> MCP[MCP Server<br/>Go · :18060]
-    CLI --> CDP[CDP Scripts<br/>Chrome · :9222]
-    MCP -->|search / publish / interact| XHS[xiaohongshu.com]
-    CDP -->|analytics / notifications| XHS
-    MCP -.->|unavailable → fallback| CDP
+    CLI[xhs 命令] --> MCP[MCP 服务<br/>Go · :18060]
+    CLI --> CDP[CDP 脚本<br/>Chrome · :9222]
+    MCP -->|搜索 / 发布 / 互动| XHS[xiaohongshu.com]
+    CDP -->|数据看板 / 通知| XHS
+    MCP -.->|不可用时回退| CDP
     API[xhs api · FastAPI] --> CLI
 ```
 
-Engine selection is automatic: MCP when its server is running, otherwise CDP. Override with `--engine` or `default.engine`.
+引擎自动选择：MCP 服务在运行则用 MCP，否则用 CDP。可用 `--engine` 或 `default.engine` 覆盖。
 
-## Platform Support
+## 平台支持
 
-| Component | macOS ARM64 | macOS x86 | Linux amd64 | Windows amd64 |
-|-----------|:-----------:|:---------:|:-----------:|:-------------:|
+| 组件 | macOS ARM64 | macOS x86 | Linux amd64 | Windows amd64 |
+|------|:-----------:|:---------:|:-----------:|:-------------:|
 | **xhs CLI** | ✅ | ✅ | ✅ | ✅ |
-| MCP Server (auto-install binary) | ✅ | ❌ | ✅ | ✅ |
-| MCP Server (Docker) | ✅ | ✅ | ✅ | ✅ |
-| CDP Scripts | ✅ | ✅ | ✅ | ✅ |
+| MCP 服务（自动安装二进制） | ✅ | ❌ | ✅ | ✅ |
+| MCP 服务（Docker） | ✅ | ✅ | ✅ | ✅ |
+| CDP 脚本 | ✅ | ✅ | ✅ | ✅ |
 
-Binaries come from upstream releases; macOS x86 has no upstream build — use Docker or CDP-only mode there. WSL is supported with extended timeouts.
+二进制来自上游 Releases；macOS x86 上游没有构建 —— 请用 Docker 或纯 CDP 模式。WSL 已适配（自动延长超时）。
 
-## Development
+## 开发
 
 ```bash
 git clone https://github.com/Youhai020616/xiaohongshu.git && cd xiaohongshu
@@ -257,29 +257,29 @@ ruff check src/ tests/
 pytest tests/ -v
 ```
 
-CI runs lint and tests on Python 3.10 / 3.12.
+CI 在 Python 3.10 / 3.12 上运行 lint 与测试。
 
-## Documentation
+## 文档
 
-- [README.zh-CN.md](./README.zh-CN.md) — 中文说明
-- [SCHEMA.md](./SCHEMA.md) — structured output contract
-- [SKILL.md](./SKILL.md) — usage as an AI agent skill
-- [docker/README.md](./docker/README.md) — Docker deployment
+- [README.en.md](./README.en.md) — English
+- [SCHEMA.md](./SCHEMA.md) — 结构化输出约定
+- [SKILL.md](./SKILL.md) — 作为 AI Agent Skill 使用
+- [docker/README.md](./docker/README.md) — Docker 部署
 
-## Disclaimer
+## 免责声明
 
-This project drives the Xiaohongshu web UI through an MCP server and Chrome automation. It is in **Alpha** and intended for learning and research. Selectors and APIs may break when the platform changes; automated actions carry account-risk. Follow Xiaohongshu's terms of service; use at your own risk.
+本项目通过 MCP 服务与 Chrome 自动化驱动小红书网页端，目前处于 **Alpha** 阶段，仅供学习与研究使用。平台更新可能导致选择器或接口失效；自动化操作存在账号风控风险。请遵守小红书用户协议，使用后果自行承担。
 
-## License
+## 许可证
 
 [MIT](./LICENSE)
 
-## 🔗 Ecosystem
+## 🔗 生态
 
-| Project | Description |
-|---------|-------------|
-| [AgentMind](https://github.com/Youhai020616/Agentmind) | Self-learning memory system for AI agents |
-| [stealth-cli](https://github.com/Youhai020616/stealth-cli) | Anti-detection browser CLI powered by Camoufox |
-| [stealth-x](https://github.com/Youhai020616/stealth-x) | Stealth X/Twitter automation |
-| [dy-cli](https://github.com/Youhai020616/douyin) | Douyin/TikTok CLI |
-| [freepost](https://github.com/Youhai020616/freepost-saas) | AI social media management |
+| 项目 | 说明 |
+|------|------|
+| [AgentMind](https://github.com/Youhai020616/Agentmind) | AI Agent 自学习记忆系统 |
+| [stealth-cli](https://github.com/Youhai020616/stealth-cli) | 基于 Camoufox 的反检测浏览器 CLI |
+| [stealth-x](https://github.com/Youhai020616/stealth-x) | X/Twitter 隐身自动化 |
+| [dy-cli](https://github.com/Youhai020616/douyin) | 抖音 CLI |
+| [freepost](https://github.com/Youhai020616/freepost-saas) | AI 社媒管理 |
