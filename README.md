@@ -22,6 +22,10 @@
 
 ---
 
+> **需要多账号防关联，或同时管理小红书 + 抖音 + 视频号 + X / Instagram / TikTok 等 22 个平台？**
+> 作者已将这套多平台浏览器隔离与 AI Agent 能力升级为 **[Freepost](https://freepost.io/zh/channels/xiaohongshu)**：支持 Mac/Win 桌面端本机隔离与 7×24 云端浏览器、24 项官方 MCP 工具、只读养号、评论收件箱与人工审批发布（免费版即含 2 账号与全部 MCP/CLI；另附免费[小红书 20 字标题预检工具](https://freepost.io/zh/tools/xiaohongshu-title-preview)）。
+> 单平台命令行继续免费使用本仓库 `redbook-cli`；多平台矩阵与官方 MCP 见 [freepost.io/zh](https://freepost.io/zh) 或开源客户端 [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent)。
+
 <p align="center">
   <img src="./demo.gif" alt="redbook-cli 演示" width="800">
 </p>
@@ -282,4 +286,5 @@ CI 在 Python 3.10 / 3.12 上运行 lint 与测试。
 | [stealth-cli](https://github.com/Youhai020616/stealth-cli) | 基于 Camoufox 的反检测浏览器 CLI |
 | [stealth-x](https://github.com/Youhai020616/stealth-x) | X/Twitter 隐身自动化 |
 | [dy-cli](https://github.com/Youhai020616/douyin) | 抖音 CLI |
-| [freepost](https://github.com/Youhai020616/freepost-saas) | AI 社媒管理 |
+| [Freepost](https://freepost.io/zh/channels/xiaohongshu) | 22 平台 AI 社媒运营工作台（桌面端 + 云端隔离浏览器） |
+| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Freepost 官方 CLI、24 工具 MCP Server 与 Agent Skill |
