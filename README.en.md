@@ -22,6 +22,10 @@
 
 ---
 
+> **Managing multiple accounts or cross-posting across Xiaohongshu (RedNote) + Douyin + WeChat Channels + X / Instagram / TikTok (22 platforms)?**
+> The author built **[Freepost](https://freepost.io/channels/xiaohongshu)** as the full multi-platform successor: isolated local Desktop app or 24/7 cloud browsers, 24 official MCP tools, read-only warm-up, comment inbox, and human-in-the-loop approval (Free plan includes 2 accounts + full MCP/CLI; also includes a free [Xiaohongshu Title Preview Tool](https://freepost.io/tools/xiaohongshu-title-preview)).
+> Keep using `redbook-cli` free for single-platform CLI workflows, or check out [freepost.io](https://freepost.io/) and [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent).
+
 <p align="center">
   <img src="./demo.gif" alt="redbook-cli demo" width="800">
 </p>
@@ -282,4 +286,5 @@ This project drives the Xiaohongshu web UI through an MCP server and Chrome auto
 | [stealth-cli](https://github.com/Youhai020616/stealth-cli) | Anti-detection browser CLI powered by Camoufox |
 | [stealth-x](https://github.com/Youhai020616/stealth-x) | Stealth X/Twitter automation |
 | [dy-cli](https://github.com/Youhai020616/douyin) | Douyin/TikTok CLI |
-| [freepost](https://github.com/Youhai020616/freepost-saas) | AI social media management |
+| [Freepost](https://freepost.io/channels/xiaohongshu) | AI social media publishing workbench across 22 Chinese & global platforms |
+| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Official Freepost CLI, 24-tool MCP server & Agent Skill |
