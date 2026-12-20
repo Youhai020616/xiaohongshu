@@ -91,16 +91,16 @@ def _search_mcp(cfg, keyword, sort, note_type, pub_time, scope, location, as_jso
     except MCPError as e:
         raise XhsCliError("mcp_error", f"搜索失败: {e}")
 
-    if as_json:
-        print_json(result)
-        return
-
     feeds = _extract_feeds(result)
     # 兜底：确保结果数不超过 limit
     feeds = feeds[:limit]
 
-    # 缓存索引 — 支持 xhs read 1 / xhs like 1
+    # 缓存索引 — 支持 xhs read 1 / xhs like 1（含 --json-output 模式）
     _cache_feeds(feeds)
+
+    if as_json:
+        print_json(result)
+        return
 
     if output:
         export_data(feeds, output)
@@ -129,6 +129,11 @@ def _search_cdp(cfg, keyword, sort, note_type, pub_time, as_json, output, limit=
     except CDPError as e:
         raise XhsCliError("cdp_error", f"搜索失败: {e}")
 
+    feeds = result.get("feeds", []) if isinstance(result, dict) else []
+    # 兜底：确保结果数不超过 limit
+    feeds = feeds[:limit]
+    _cache_feeds(feeds)
+
     if as_json:
         print_json(result)
         return
@@ -137,11 +142,6 @@ def _search_cdp(cfg, keyword, sort, note_type, pub_time, as_json, output, limit=
     if rec_keywords:
         kw_str = ", ".join(rec_keywords[:10])
         info(f"推荐关键词: {kw_str}")
-
-    feeds = result.get("feeds", [])
-    # 兜底：确保结果数不超过 limit
-    feeds = feeds[:limit]
-    _cache_feeds(feeds)
 
     if output:
         export_data(feeds, output)
