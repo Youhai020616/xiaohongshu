@@ -22,9 +22,10 @@
 
 ---
 
-> **Managing multiple accounts or cross-posting across Xiaohongshu (RedNote) + Douyin + WeChat Channels + X / Instagram / TikTok (22 platforms)?**
-> The author built **[Freepost](https://freepost.io/channels/xiaohongshu)** as the full multi-platform successor: isolated local Desktop app or 24/7 cloud browsers, 24 official MCP tools, read-only warm-up, comment inbox, and human-in-the-loop approval (Free plan includes 2 accounts + full MCP/CLI; also includes a free [Xiaohongshu Title Preview Tool](https://freepost.io/tools/xiaohongshu-title-preview)).
-> Keep using `redbook-cli` free for single-platform CLI workflows, or check out [freepost.io](https://freepost.io/) and [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent).
+> **Recommended Duo — Local Research CLI + Hosted 22-Platform Publishing:**
+> Keep using `redbook-cli` (MIT open source) for local Xiaohongshu search (`xhs search --json-output`), short-index reading, and creator analytics CSV exports. When you need **multi-account isolation, laptop-closed 24/7 scheduling, hard draft-only OAuth 2.1 scope locks, or cross-posting across 22 Chinese & global platforms (Xiaohongshu, Douyin, WeChat Channels, X, Instagram, TikTok, Reddit)**, pair it with the author's hosted platform **[Freepost](https://freepost.io/channels/xiaohongshu)**:
+> - **Permanent `$0` Free plan**: 2 accounts (same-platform multi-account supported), 30 monthly post creations, free Desktop execution, and unlimited API/MCP/CLI access to **13 core publishing, validation, scheduling & media MCP tools** (plus read-only warm-up status); **Pro (`$29/mo`)** unlocks the full **29-tool MCP catalog** (read-only warm-up, `PENDING_APPROVAL` Comment Inbox, analytics & profile decoration); optional **24/7 Cloud Hosting Seats** start at **`$5/acct/mo` (`$4/mo` yearly)** on any plan.
+> - **Guides & Free Tools**: [redbook-cli + Freepost MCP Research-to-Publish Guide](https://freepost.io/blog/redbook-cli-freepost-mcp-xiaohongshu-research-to-publish) · [7 Best xiaohongshu-mcp Alternatives](https://freepost.io/alternatives/xiaohongshu-mcp) · [xiaohongshu-mcp Kickout & Docker Fixes](https://freepost.io/blog/xiaohongshu-mcp-cookie-expire-kickout-docker-fix) · [Claude Code & OpenClaw Xiaohongshu MCP Recipe](https://freepost.io/blog/claude-code-openclaw-xiaohongshu-mcp-workflow) · [Free Xiaohongshu Title Previewer](https://freepost.io/tools/xiaohongshu-title-preview) · Open-source client [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent).
 
 <p align="center">
   <img src="./demo.gif" alt="redbook-cli demo" width="800">
@@ -287,4 +288,4 @@ This project drives the Xiaohongshu web UI through an MCP server and Chrome auto
 | [stealth-x](https://github.com/Youhai020616/stealth-x) | Stealth X/Twitter automation |
 | [dy-cli](https://github.com/Youhai020616/douyin) | Douyin/TikTok CLI |
 | [Freepost](https://freepost.io/channels/xiaohongshu) | AI social media publishing workbench across 22 Chinese & global platforms |
-| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Official Freepost CLI, 24-tool MCP server & Agent Skill |
+| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Official Freepost CLI, remote MCP server (13 core / 29 Pro tools) & Agent Skill |

@@ -120,6 +120,65 @@ class TestSuccessEnvelope:
         assert env["data"]["mcp"] == {"running": False, "authenticated": False}
         assert env["data"]["cdp"] == {"available": True, "authenticated": False}
 
+    def test_search_mcp_json_output_populates_index_cache(self, monkeypatch):
+        from xhs_cli.commands import search as search_cmd
+
+        class FakeMCP:
+            def __init__(self, **_):
+                pass
+
+            def search(self, keyword, filters=None):
+                return {
+                    "feeds": [
+                        {
+                            "id": "note_mcp_1",
+                            "xsecToken": "tok_mcp_1",
+                            "noteCard": {"displayTitle": f"{keyword} 笔记", "user": {"nickname": "alice"}},
+                        }
+                    ]
+                }
+
+        monkeypatch.setattr(search_cmd, "MCPClient", FakeMCP)
+        result = runner.invoke(cli, ["search", "AI", "--engine", "mcp", "--json-output"])
+        assert result.exit_code == 0, result.output
+        env = _parse_stdout(result)
+        assert env["ok"] is True
+        assert env["data"]["feeds"][0]["id"] == "note_mcp_1"
+        cached = index_cache.get_by_index(1)
+        assert cached is not None
+        assert cached["note_id"] == "note_mcp_1"
+        assert cached["xsec_token"] == "tok_mcp_1"
+
+    def test_search_cdp_json_output_populates_index_cache(self, monkeypatch):
+        from xhs_cli.commands import search as search_cmd
+
+        class FakeCDP:
+            def __init__(self, **_):
+                pass
+
+            def search(self, **_):
+                return {
+                    "feeds": [
+                        {
+                            "id": "note_cdp_1",
+                            "xsecToken": "tok_cdp_1",
+                            "noteCard": {"displayTitle": "CDP 笔记", "user": {"nickname": "bob"}},
+                        }
+                    ],
+                    "recommended_keywords": ["AI 工具"],
+                }
+
+        monkeypatch.setattr(search_cmd, "CDPClient", FakeCDP)
+        result = runner.invoke(cli, ["search", "AI", "--engine", "cdp", "--json-output"])
+        assert result.exit_code == 0, result.output
+        env = _parse_stdout(result)
+        assert env["ok"] is True
+        assert env["data"]["feeds"][0]["id"] == "note_cdp_1"
+        cached = index_cache.get_by_index(1)
+        assert cached is not None
+        assert cached["note_id"] == "note_cdp_1"
+        assert cached["xsec_token"] == "tok_cdp_1"
+
 
 class TestStderrForProgress:
     def test_info_goes_to_stderr(self):

@@ -22,9 +22,10 @@
 
 ---
 
-> **需要多账号防关联，或同时管理小红书 + 抖音 + 视频号 + X / Instagram / TikTok 等 22 个平台？**
-> 作者已将这套多平台浏览器隔离与 AI Agent 能力升级为 **[Freepost](https://freepost.io/zh/channels/xiaohongshu)**：支持 Mac/Win 桌面端本机隔离与 7×24 云端浏览器、24 项官方 MCP 工具、只读养号、评论收件箱与人工审批发布（免费版即含 2 账号与全部 MCP/CLI；另附免费[小红书 20 字标题预检工具](https://freepost.io/zh/tools/xiaohongshu-title-preview)）。
-> 单平台命令行继续免费使用本仓库 `redbook-cli`；多平台矩阵与官方 MCP 见 [freepost.io/zh](https://freepost.io/zh) 或开源客户端 [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent)。
+> **「本地搜选题 + 托管发 22 平台」最佳组合：**
+> 本仓库 `redbook-cli`（MIT 开源）专注小红书单平台本地搜索（`xhs search --json-output`）、短索引阅读与创作者数据 CSV 导出；如果你需要**多账号隔离、合盖 7×24 定时发布、先审后发草稿锁，或同时管理小红书 + 抖音 + 视频号 + X / Instagram / TikTok 等 22 个中文与全球平台**，作者已将其升级为 **[Freepost](https://freepost.io/zh/channels/xiaohongshu)**：
+> - **永久 `$0` Free 版**：含 2 账号（支持同平台 2 个小红书号）、每月 30 次建帖、免费 Mac/Win/Linux 桌面端执行，及不限额 **13 个核心发布/预检/定时/素材 MCP 工具**（另含只读养号状态查询）；**Pro（`$29/月`）**解锁完整 **29 个 MCP 工具**（只读浏览养号、人工审批评论收件箱、跨平台数据周报与主页装修）；需要合盖 7×24 定时可在任意套餐按需加购 **`$5/号/月`（年付 `$4/月`）** 云端托管席位。
+> - **延伸指南与免费工具**：[redbook-cli + Freepost MCP 调研到先审后发全链路指南](https://freepost.io/zh/blog/redbook-cli-freepost-mcp-xiaohongshu-research-to-publish) · [7 款 xiaohongshu-mcp 替代方案对比](https://freepost.io/zh/alternatives/xiaohongshu-mcp) · [xiaohongshu-mcp 互踢与 Docker 排错指南](https://freepost.io/zh/blog/xiaohongshu-mcp-cookie-expire-kickout-docker-fix) · [Claude Code / OpenClaw 小红书 MCP 配方](https://freepost.io/zh/blog/claude-code-openclaw-xiaohongshu-mcp-workflow) · [免费小红书 20 字标题预检工具](https://freepost.io/zh/tools/xiaohongshu-title-preview) · 开源客户端 [Youhai020616/freepost-agent](https://github.com/Youhai020616/freepost-agent)。
 
 <p align="center">
   <img src="./demo.gif" alt="redbook-cli 演示" width="800">
@@ -287,4 +288,4 @@ CI 在 Python 3.10 / 3.12 上运行 lint 与测试。
 | [stealth-x](https://github.com/Youhai020616/stealth-x) | X/Twitter 隐身自动化 |
 | [dy-cli](https://github.com/Youhai020616/douyin) | 抖音 CLI |
 | [Freepost](https://freepost.io/zh/channels/xiaohongshu) | 22 平台 AI 社媒运营工作台（桌面端 + 云端隔离浏览器） |
-| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Freepost 官方 CLI、24 工具 MCP Server 与 Agent Skill |
+| [freepost-agent](https://github.com/Youhai020616/freepost-agent) | Freepost 官方 CLI、远程 MCP Server（Free 13 核心 / Pro 29 工具）与 Agent Skill |
