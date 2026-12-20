@@ -149,7 +149,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="redbook-cli API",
         description="小红书 CLI REST API — 搜索、发布、互动、数据分析",
-        version="0.2.0",
+        version="0.2.1",
     )
 
     app.add_middleware(

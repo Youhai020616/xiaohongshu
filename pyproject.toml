@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "redbook-cli"
-version = "0.2.0"
+version = "0.2.1"
 description = "小红书命令行工具 — 搜索、发布、互动、数据分析、短索引导航"
 readme = "README.md"
 license = "MIT"

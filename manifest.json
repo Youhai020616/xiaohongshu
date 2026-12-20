@@ -1,6 +1,6 @@
 {
   "name": "xiaohongshu",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "小红书全能 Skill：MCP 发布/搜索/互动 + CDP 数据分析/通知，对 AI Agent 友好",
   "author": "Youhai",
   "keywords": ["xiaohongshu", "xhs", "redbook", "小红书", "publish", "analytics", "cli"],
